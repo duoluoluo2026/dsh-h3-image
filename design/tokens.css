@@ -1,0 +1,137 @@
+/* MiniMax 生图 · 设计变量
+   配色跟随 DSH 外观：浅色 / 深色两套，取值对齐 dsh-shell.css 的 --dsh-*
+   （浅色 #FFFFFF / #F9FAFB / #0F1115 / #4176E6，深色 #151517 / #1F1F22 / #F9FAFB / #7AAAFF）。
+   形状（14 / 12 / 10 圆角、卡片分层、分段控件、底部主按钮）沿用参考图。 */
+
+:root {
+  /* ── 底色与表面 ── */
+  --color-bg: #f7f8fa;             /* 面板底 */
+  --color-bg-deep: #ffffff;        /* 底部操作条 */
+  --color-surface: #ffffff;        /* 卡片 */
+  --color-surface-2: #f2f4f7;      /* 次一级块、悬停 */
+  --color-surface-3: #dde1e7;      /* 按下、滚动条 */
+  --color-line: rgba(15, 17, 21, 0.14);
+  --color-card-line: rgba(15, 17, 21, 0.09);
+  --color-line-soft: rgba(15, 17, 21, 0.07);
+
+  /* ── 文字 ── */
+  --color-text: #0f1115;
+  --color-text-2: #3c424b;
+  --color-muted: #636a75;          /* 次要字：对白底 5.6:1 */
+
+  /* ── 强调色（= DSH 蓝，只给选中、状态点和焦点）── */
+  --color-accent: #4176e6;
+  --color-accent-hi: #6693f0;
+  --color-accent-ink: #ffffff;
+  --color-accent-fg: #2a56b8;      /* 选中态的字 */
+  --color-accent-soft: rgba(65, 118, 230, 0.1);
+  --color-accent-line: rgba(65, 118, 230, 0.55);
+  --color-accent-glow: rgba(65, 118, 230, 0.16);
+
+  /* ── 主按钮（= DSH 主按钮：浅色近黑、深色近白）── */
+  --color-btn-fg: #ffffff;
+  --color-btn-grad: linear-gradient(180deg, #1b2027 0%, #0f1115 100%);
+
+  /* ── 状态色 ── */
+  --color-warning: #8a5a00;
+  --color-warning-soft: rgba(234, 179, 8, 0.1);
+  --color-warning-line: rgba(234, 179, 8, 0.35);
+  --color-warning-glow: rgba(234, 179, 8, 0.16);
+  --color-danger: #c0392b;
+
+  /* ── 零碎表面 ── */
+  --color-track: rgba(15, 17, 21, 0.12);
+  --color-sheen: rgba(15, 17, 21, 0.045);
+  --color-inset: rgba(15, 17, 21, 0.035);
+  --color-code-bg: rgba(15, 17, 21, 0.06);
+  --color-cap-bg: rgba(12, 14, 17, 0.62);
+  --color-cap-fg: #f2f4f7;
+  --color-cap-danger: #ff8a85;     /* 缩略图上的删除：压在图上的浅红，两套主题都用这个 */
+  --color-thumb-grad: radial-gradient(120% 120% at 22% 12%, #ffffff 0%, #eef1f6 58%, #e3e7ee 100%);
+
+  /* ── 字体 ── */
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "HarmonyOS Sans SC", "MiSans", "Microsoft YaHei", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  /* ── 字号阶梯 12 / 13 / 15 / 17 —— 面板窄，最多用这四档 ── */
+  --text-2xs: 12px;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-md: 15px;
+  --text-lg: 17px;
+
+  /* ── 间距（4 / 8 的倍数）── */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+
+  /* ── 圆角 ── */
+  --radius-xs: 8px;
+  --radius-sm: 10px;
+  --radius-md: 12px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-full: 999px;
+
+  /* ── 阴影 ── */
+  --shadow-card: 0 1px 2px rgba(15, 17, 21, 0.06), 0 1px 1px rgba(15, 17, 21, 0.03);
+  --shadow-bar: 0 -8px 24px rgba(15, 17, 21, 0.06);
+  --shadow-cta: 0 4px 12px rgba(15, 17, 21, 0.18);
+
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur: 180ms;
+}
+
+/* ── 深色：<html data-theme="dark">，和 DSH 的切换一致 ── */
+[data-theme="dark"] {
+  --color-bg: #151517;
+  --color-bg-deep: #18181b;
+  --color-surface: #1f1f22;
+  --color-surface-2: #2c2c2f;
+  --color-surface-3: #3a3a3e;
+  --color-line: rgba(255, 255, 255, 0.16);
+  --color-card-line: rgba(255, 255, 255, 0.09);
+  --color-line-soft: rgba(255, 255, 255, 0.07);
+
+  --color-text: #f9fafb;
+  --color-text-2: #c9cdd4;
+  --color-muted: #adb2b8;
+
+  --color-accent: #7aaaff;
+  --color-accent-hi: #a9c8ff;
+  --color-accent-ink: #0f1115;
+  --color-accent-fg: #d5e4ff;
+  --color-accent-soft: rgba(122, 170, 255, 0.14);
+  --color-accent-line: rgba(122, 170, 255, 0.55);
+  --color-accent-glow: rgba(122, 170, 255, 0.18);
+
+  --color-btn-fg: #0f1115;
+  --color-btn-grad: linear-gradient(180deg, #ffffff 0%, #e9ebef 100%);
+
+  --color-warning: #f2c25b;
+  --color-warning-soft: rgba(242, 194, 91, 0.12);
+  --color-warning-line: rgba(242, 194, 91, 0.28);
+  --color-warning-glow: rgba(242, 194, 91, 0.16);
+  --color-danger: #f5817f;
+
+  --color-track: rgba(255, 255, 255, 0.18);
+  --color-sheen: rgba(255, 255, 255, 0.06);
+  --color-inset: rgba(0, 0, 0, 0.18);
+  --color-code-bg: rgba(0, 0, 0, 0.3);
+  --color-cap-bg: rgba(12, 14, 17, 0.68);
+  --color-cap-fg: #f2f4f7;
+  --color-thumb-grad: radial-gradient(120% 120% at 22% 12%, #3b3f46 0%, #26282c 58%, #1f2125 100%);
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --shadow-bar: 0 -8px 24px rgba(0, 0, 0, 0.35);
+  --shadow-cta: 0 6px 18px rgba(0, 0, 0, 0.4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur: 0ms;
+  }
+}

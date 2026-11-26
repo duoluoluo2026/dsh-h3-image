@@ -1,0 +1,11 @@
+- insert:
+    - id: dsh-h3-image
+      name: '@local/dsh-h3-image'
+      config:
+        # MiniMax 开放平台 API Key。国内站（api.minimaxi.com）与国际站（api.minimax.io）的 Key 不通用。
+        # 留空即可：到 DSH 的插件设置里填 apiKey，或设置环境变量 MINIMAX_API_KEY。
+        # 千万不要把真实的 Key 写在这里并提交到仓库。
+        apiKey: ''
+        baseUrl: 'https://api.minimaxi.com'
+        model: 'MiniMax-H3-Image'
+        defaultArea: '2K'

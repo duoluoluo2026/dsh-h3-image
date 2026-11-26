@@ -1,0 +1,22 @@
+# 依赖
+node_modules/
+.pnpm-store/
+
+# 构建与临时产物
+dist/
+*.tgz
+.tmp/
+*.log
+npm-debug.log*
+
+# 插件运行产物（图片与索引都写在用户自己的输出目录，正常不会进仓库；
+# 万一有人把 outputDir 指到仓库里，至少别把索引提交上来）
+index.json
+albums.json
+
+# 编辑器与系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

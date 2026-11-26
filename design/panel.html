@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="zh-CN" data-state="default">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=574">
+<meta name="dsh-design" content="web 574x762">
+<meta name="dsh-states" content="default:空白, generating:生成中, result:有结果, error:未配置 Key">
+<title>生图面板 · MiniMax 生图</title>
+<link rel="stylesheet" href="tokens.css">
+<!-- 只画 DSH 右侧栏里那块插件面板本身（574×762），不画 DSH 外框 -->
+<style>
+/* ══════ 右侧栏面板（574×762）：MiniMax 生图 ══════ */
+html,body{margin:0;height:100%;background:var(--color-surface-2)}
+body{display:flex;justify-content:center;overflow:hidden}
+[data-slot="main"]{
+  width:100%;max-width:574px;height:100%;flex:0 0 auto;
+  display:flex;flex-direction:column;overflow:hidden;
+  background:var(--color-bg);color:var(--color-text);
+  font:400 var(--text-sm)/1.55 var(--font-sans);
+}
+[data-slot="main"] *{box-sizing:border-box}
+[data-slot="main"] .h3-i{width:16px;height:16px;flex:none;display:block;fill:none;stroke:currentColor;
+  stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+[data-slot="main"] .h3-i--12{width:12px;height:12px;stroke-width:1.8}
+[data-slot="main"] .h3-i--14{width:14px;height:14px;stroke-width:1.7}
+[data-slot="main"] .h3-i--22{width:22px;height:22px;stroke-width:1.5}
+
+[data-slot="main"] .h3-pane{flex:1;min-height:0;display:flex;flex-direction:column}
+[data-slot="main"] .h3-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+  padding:10px 12px 12px;display:flex;flex-direction:column;gap:8px}
+[data-slot="main"] .h3-body::-webkit-scrollbar{width:10px}
+[data-slot="main"] .h3-body::-webkit-scrollbar-track{background:transparent}
+[data-slot="main"] .h3-body::-webkit-scrollbar-thumb{background:var(--color-surface-3);
+  border:3px solid var(--color-bg);border-radius:var(--radius-full)}
+
+/* ── 卡片 ── */
+[data-slot="main"] .h3-card{position:relative;flex:none;padding:12px;border:1px solid var(--color-card-line);
+  border-radius:var(--radius-lg);background:var(--color-surface);box-shadow:var(--shadow-card)}
+[data-slot="main"] .h3-label{font-size:var(--text-sm);font-weight:600;color:var(--color-text);letter-spacing:.01em}
+
+/* ── 模型 ── */
+[data-slot="main"] .h3-model{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;
+  gap:12px;padding:12px 12px 12px 14px}
+[data-slot="main"] .h3-thumb{position:relative;width:44px;height:44px;flex:none;overflow:hidden;
+  border-radius:var(--radius-md);background:var(--color-thumb-grad);box-shadow:0 0 0 1px var(--color-line-soft)}
+[data-slot="main"] .h3-thumb img{display:block;width:100%;height:100%;object-fit:cover}
+[data-slot="main"] .h3-thumb::after{content:"";position:absolute;inset:0;border-radius:inherit;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+[data-slot="main"] .h3-model-txt{min-width:0}
+[data-slot="main"] .h3-model-name{font-size:var(--text-md);font-weight:600;line-height:1.3;letter-spacing:-.01em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+[data-slot="main"] .h3-model-sub{margin-top:2px;font-size:var(--text-xs);line-height:1.4;color:var(--color-text-2);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+[data-slot="main"] .h3-model-id{margin-top:3px;font:400 var(--text-2xs)/1.4 var(--font-mono);color:var(--color-muted);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+[data-slot="main"] .h3-switch{display:inline-flex;align-items:center;gap:2px;margin:-4px -4px -4px 0;
+  height:28px;padding:0 4px 0 8px;border:0;border-radius:var(--radius-xs);background:transparent;
+  color:var(--color-muted);font:500 var(--text-2xs)/1 var(--font-sans);cursor:pointer;
+  transition:background var(--dur) var(--ease),color var(--dur) var(--ease)}
+[data-slot="main"] .h3-switch:hover{background:var(--color-surface-2);color:var(--color-text)}
+[data-slot="main"] .h3-switch:focus-visible{outline:2px solid var(--color-accent-line);outline-offset:1px}
+
+/* ── 未配置 Key ── */
+[data-slot="main"] .h3-warn{display:none;flex-direction:column;gap:6px;padding:12px 14px;flex:none;
+  border:1px solid var(--color-warning-line);border-left:2px solid var(--color-warning);border-radius:var(--radius-lg);
+  background:var(--color-warning-soft)}
+[data-slot="main"] .h3-warn-h{display:flex;align-items:center;gap:6px;font-size:var(--text-xs);font-weight:600;color:var(--color-warning)}
+[data-slot="main"] .h3-warn p{margin:0;font-size:var(--text-2xs);line-height:1.65;color:var(--color-text-2)}
+[data-slot="main"] .h3-warn code{padding:1px 4px;border-radius:4px;background:var(--color-code-bg);
+  font-family:var(--font-mono);font-size:var(--text-2xs);color:var(--color-text)}
+
+/* ── 提示词 ── */
+[data-slot="main"] .h3-prompt{padding:12px 14px 10px}
+[data-slot="main"] .h3-p-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+[data-slot="main"] .h3-tools{display:flex;align-items:center;gap:1px;margin-right:-6px}
+[data-slot="main"] .h3-tool{width:28px;height:28px;display:grid;place-items:center;border:0;border-radius:var(--radius-xs);
+  background:transparent;color:var(--color-muted);cursor:pointer;
+  transition:background var(--dur) var(--ease),color var(--dur) var(--ease)}
+[data-slot="main"] .h3-tool:hover{background:var(--color-surface-2);color:var(--color-text)}
+[data-slot="main"] .h3-tool:focus-visible{outline:2px solid var(--color-accent-line);outline-offset:1px}
+[data-slot="main"] .h3-editor{min-height:58px;padding:8px 2px 0}
+[data-slot="main"] .h3-ed{display:block;margin:0;font-size:var(--text-sm);line-height:1.6;overflow-wrap:anywhere}
+[data-slot="main"] .h3-ed--empty{color:var(--color-muted)}
+[data-slot="main"] .h3-ed--fill{display:none;color:var(--color-text-2)}
+[data-slot="main"] .h3-p-foot{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin-top:6px}
+[data-slot="main"] .h3-count{font-size:var(--text-2xs);line-height:1;color:var(--color-muted);font-variant-numeric:tabular-nums}
+[data-slot="main"] .h3-count--1{display:none}
+[data-slot="main"] .h3-grip{width:12px;height:12px;fill:none;stroke:var(--color-muted);stroke-width:1.5;
+  stroke-linecap:round;opacity:.65}
+
+/* ── 上传参考图 ── */
+[data-slot="main"] .h3-ref{padding:12px}
+[data-slot="main"] .h3-ref-head{display:flex;align-items:center;gap:2px}
+[data-slot="main"] .h3-info{width:24px;height:24px;margin-left:-2px;display:grid;place-items:center;border:0;
+  border-radius:var(--radius-xs);background:transparent;color:var(--color-muted);cursor:help;
+  transition:background var(--dur) var(--ease),color var(--dur) var(--ease)}
+[data-slot="main"] .h3-info:hover{background:var(--color-surface-2);color:var(--color-text-2)}
+[data-slot="main"] .h3-info:focus-visible{outline:2px solid var(--color-accent-line);outline-offset:1px}
+[data-slot="main"] .h3-link{margin-left:auto;margin-right:-4px;display:inline-flex;align-items:center;gap:4px;
+  height:24px;padding:0 6px;border:0;border-radius:var(--radius-xs);background:transparent;cursor:pointer;
+  color:var(--color-muted);font:500 var(--text-2xs)/1 var(--font-sans);
+  transition:background var(--dur) var(--ease),color var(--dur) var(--ease)}
+[data-slot="main"] .h3-link:hover{background:var(--color-surface-2);color:var(--color-text)}
+[data-slot="main"] .h3-link:focus-visible{outline:2px solid var(--color-accent-line);outline-offset:1px}
+[data-slot="main"] .h3-ref-body{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:9px}
+[data-slot="main"] .h3-drop{width:76px;height:68px;flex:none;display:flex;align-items:center;justify-content:center;
+  border:1px solid var(--color-line-soft);border-radius:var(--radius-sm);background:var(--color-surface-2);
+  transition:border-color var(--dur) var(--ease)}
+[data-slot="main"] .h3-drop:hover{border-color:var(--color-accent-line)}
+[data-slot="main"] .h3-drop-act{flex:1 1 0;align-self:stretch;display:grid;place-items:center;padding:0;
+  border:0;border-radius:var(--radius-sm);background:transparent;color:var(--color-muted);cursor:pointer;
+  transition:background var(--dur) var(--ease),color var(--dur) var(--ease)}
+[data-slot="main"] .h3-drop-act:hover{background:var(--color-accent-soft);color:var(--color-accent-fg)}
+[data-slot="main"] .h3-drop-act:focus-visible{outline:2px solid var(--color-accent-line);outline-offset:-2px}
+[data-slot="main"] .h3-drop-act .h3-i{width:18px;height:18px;stroke-width:1.7}
+[data-slot="main"] .h3-drop-sep{width:1px;height:20px;flex:none;background:var(--color-line)}
+[data-slot="main"] .h3-ref-txt{margin-top:8px}
+[data-slot="main"] .h3-ref-txt p{margin:0;font-size:var(--text-2xs);line-height:1.65;color:var(--color-muted)}
+[data-slot="main"] .h3-ref-txt p + p{margin-top:2px}
+[data-slot="main"] .h3-ref-filled{position:relative;width:104px;height:68px;flex:none;display:none;overflow:hidden;
+  border:1px solid var(--color-line-soft);border-radius:var(--radius-sm);background:var(--color-bg)}
+[data-slot="main"] .h3-ref-filled img{display:block;width:100%;height:100%;object-fit:cover}
+[data-slot="main"] .h3-ref-btn{position:absolute;top:5px;width:26px;height:26px;display:grid;place-items:center;
+  padding:0;cursor:pointer;border:0;border-radius:6px;background:var(--color-cap-bg);color:var(--color-cap-fg);
+  transition:background var(--dur) var(--ease),color var(--dur) var(--ease)}
+[data-slot="main"] .h3-ref-btn .h3-i{width:13px;height:13px;stroke-width:1.8}
+[data-slot="main"] .h3-ref-btn:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px}
+[data-slot="main"] .h3-ref-btn--copy{left:5px}
+[data-slot="main"] .h3-ref-btn--copy:hover{background:rgba(12,14,17,.88)}
+[data-slot="main"] .h3-ref-btn--del{right:5px;color:var(--color-cap-danger)}
+[data-slot="main"] .h3-ref-btn--del:hover{background:var(--color-cap-danger);color:#1b1d22}
+[data-slot="main"] .h3-ref-b{display:none}
+/* ── 分段控件 ── */
+[data-slot="main"] .h3-segs{display:grid;gap:6px;margin-top:10px}
+[data-slot="main"] .h3-segs--9{grid-template-columns:repeat(9,minmax(0,1fr))}
+[data-slot="main"] .h3-segs--3{grid-template-columns:repeat(3,minmax(0,1fr))}
+[data-slot="main"] .h3-seg{height:34px;display:flex;align-items:center;justify-content:center;
+  border:1px solid transparent;border-radius:var(--radius-sm);background:var(--color-bg);color:var(--color-muted);
+  font:500 var(--text-xs)/1 var(--font-sans);font-variant-numeric:tabular-nums;white-space:nowrap;cursor:pointer;
+  transition:background var(--dur) var(--ease),color var(--dur) var(--ease),border-color var(--dur) var(--ease)}
+[data-slot="main"] .h3-seg:hover{background:var(--color-surface-2);color:var(--color-text-2)}
+[data-slot="main"] .h3-seg[aria-pressed="true"]{border-color:var(--color-accent-line);background:var(--color-accent-soft);
+  color:var(--color-muted);font-weight:600}
+[data-slot="main"] .h3-seg:focus-visible{outline:2px solid var(--color-accent-line);outline-offset:2px}
+
+/* ── 清晰度 ── */
+[data-slot="main"] .h3-q-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+[data-slot="main"] .h3-num{display:flex;align-items:center;gap:6px}
+[data-slot="main"] .h3-num-label{font-size:var(--text-2xs);color:var(--color-muted)}
+[data-slot="main"] .h3-step{display:flex;align-items:center;height:26px;overflow:hidden;
+  border:1px solid var(--color-line-soft);border-radius:var(--radius-xs);background:var(--color-bg)}
+[data-slot="main"] .h3-step-btn{width:24px;height:24px;display:grid;place-items:center;border:0;background:transparent;
+  color:var(--color-muted);cursor:pointer;transition:background var(--dur) var(--ease),color var(--dur) var(--ease)}
+[data-slot="main"] .h3-step-btn:hover{background:var(--color-surface-2);color:var(--color-text)}
+[data-slot="main"] .h3-step-btn:focus-visible{outline:2px solid var(--color-accent-line);outline-offset:-2px}
+[data-slot="main"] .h3-step-val{min-width:22px;text-align:center;font-size:var(--text-xs);font-weight:600;
+  color:var(--color-text);font-variant-numeric:tabular-nums}
+[data-slot="main"] .h3-hint{display:flex;align-items:center;gap:5px;margin:9px 0 0;
+  font-size:var(--text-2xs);line-height:1.5;color:var(--color-muted)}
+[data-slot="main"] .h3-hint .h3-i{color:var(--color-muted);opacity:.85}
+
+/* ── 最近生成 ── */
+[data-slot="main"] .h3-recent{display:none;padding:12px}
+[data-slot="main"] .h3-r-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+[data-slot="main"] .h3-tabs{display:flex;align-items:center;gap:14px;margin-left:-1px}
+[data-slot="main"] .h3-tab{position:relative;padding:4px 0 6px;border:0;background:transparent;cursor:pointer;
+  font:500 var(--text-2xs)/1.25 var(--font-sans);color:var(--color-muted);
+  transition:color var(--dur) var(--ease)}
+[data-slot="main"] .h3-tab:hover{color:var(--color-text-2)}
+[data-slot="main"] .h3-tab.is-on{color:var(--color-text);font-weight:600}
+[data-slot="main"] .h3-tab.is-on::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;
+  border-radius:2px;background:var(--color-accent)}
+[data-slot="main"] .h3-tab:focus-visible{outline:2px solid var(--color-accent-line);outline-offset:3px;border-radius:4px}
+[data-slot="main"] .h3-r-meta{font-size:var(--text-2xs);color:var(--color-muted);font-variant-numeric:tabular-nums}
+[data-slot="main"] .h3-pick-btn{height:24px;padding:0 6px;margin-left:auto;border:0;border-radius:6px;
+  background:transparent;color:var(--color-muted);font:500 var(--text-2xs)/1 var(--font-sans);cursor:pointer;
+  transition:background var(--dur) var(--ease),color var(--dur) var(--ease)}
+[data-slot="main"] .h3-pick-btn:hover{background:var(--color-surface-2);color:var(--color-text)}
+[data-slot="main"] .h3-pick-btn:focus-visible{outline:2px solid var(--color-accent-line);outline-offset:1px}
+[data-slot="main"] .h3-r-meta--gen,
+[data-slot="main"] .h3-r-meta--res{display:none}
+[data-slot="main"] .h3-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+[data-slot="main"] .h3-grid--gen,
+[data-slot="main"] .h3-grid--res{display:none}
+[data-slot="main"] .h3-tile{position:relative;display:block;width:100%;aspect-ratio:16/9;padding:0;
+  border:1px solid var(--color-line-soft);border-radius:var(--radius-sm);background:var(--color-bg-deep)}
+[data-slot="main"] .h3-tile-open{position:absolute;inset:0;display:block;width:100%;height:100%;padding:0;overflow:hidden;border-radius:10px;
+  border:0;background:transparent;cursor:zoom-in}
+[data-slot="main"] .h3-tile img{display:block;width:100%;height:100%;object-fit:cover;
+  transition:transform 240ms var(--ease)}
+[data-slot="main"] .h3-tile:hover img{transform:scale(1.035)}
+[data-slot="main"] .h3-tile-open:focus-visible{outline:2px solid var(--color-accent-line);outline-offset:-2px}
+[data-slot="main"] .h3-tile-copy{position:absolute;top:5px;right:5px;width:26px;height:26px;display:grid;
+  place-items:center;padding:0;cursor:pointer;border:0;border-radius:6px;
+  background:var(--color-cap-bg);color:var(--color-cap-fg);transition:background var(--dur) var(--ease)}
+[data-slot="main"] .h3-tile-copy .h3-i{width:13px;height:13px;stroke-width:1.8}
+[data-slot="main"] .h3-tile-copy:hover{background:rgba(12,14,17,.88)}
+[data-slot="main"] .h3-tile-copy:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px}
+[data-slot="main"] .h3-tile-star{position:absolute;z-index:2;top:5px;left:5px;width:26px;height:26px;display:grid;
+  place-items:center;padding:0;cursor:pointer;border:0;border-radius:6px;
+  background:var(--color-cap-bg);color:var(--color-cap-fg);transition:background var(--dur) var(--ease),color var(--dur) var(--ease)}
+[data-slot="main"] .h3-tile-star .h3-i{width:13px;height:13px;stroke-width:1.8}
+[data-slot="main"] .h3-tile-star:hover{background:rgba(12,14,17,.88)}
+[data-slot="main"] .h3-tile-star.is-on{color:#ffcf5c}
+[data-slot="main"] .h3-tile-star.is-on .h3-i{fill:currentColor;stroke:currentColor}
+[data-slot="main"] .h3-tile-star:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px}
+[data-slot="main"] .h3-tile-gear{position:absolute;z-index:2;right:5px;bottom:5px;width:26px;height:26px;
+  display:grid;place-items:center;padding:0;cursor:pointer;border:0;border-radius:6px;
+  background:var(--color-cap-bg);color:var(--color-cap-fg);transition:background var(--dur) var(--ease)}
+[data-slot="main"] .h3-tile-gear .h3-i{width:14px;height:14px;stroke-width:1.6}
+[data-slot="main"] .h3-tile-gear:hover{background:rgba(12,14,17,.88)}
+[data-slot="main"] .h3-tile-gear:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px}
+[data-slot="main"] .h3-tile-menu{position:absolute;z-index:3;right:5px;bottom:35px;width:150px;max-height:150px;overflow-y:auto;padding:4px;
+  border:1px solid var(--color-line);border-radius:10px;background:var(--color-surface);
+  box-shadow:0 12px 28px rgba(0,0,0,.28)}
+[data-slot="main"] .h3-tile-menu button{display:flex;align-items:center;gap:7px;width:100%;height:24px;padding:0 8px;
+  border:0;border-radius:6px;background:transparent;color:var(--color-text-2);
+  font:500 var(--text-2xs)/1 var(--font-sans);cursor:pointer;text-align:left}
+[data-slot="main"] .h3-tile-menu button:hover{background:var(--color-surface-2);color:var(--color-text)}
+[data-slot="main"] .h3-tile-menu .h3-i{width:13px;height:13px;stroke-width:1.7}
+[data-slot="main"] .h3-tile-menu .h3-menu-sep{display:block;height:1px;margin:3px 6px;background:var(--color-line)}
+[data-slot="main"] .h3-tile-menu button.is-danger{color:var(--color-danger)}
+[data-slot="main"] .h3-tile-menu button.is-danger:hover{background:var(--color-danger);color:#fff}
+[data-slot="main"] .h3-tile-cap{position:absolute;left:6px;bottom:6px;padding:2px 6px;border-radius:5px;
+  background:var(--color-cap-bg);color:var(--color-cap-fg);font:500 var(--text-2xs)/1.2 var(--font-mono);letter-spacing:.02em;pointer-events:none}
+[data-slot="main"] .h3-tile--skel{display:grid;place-items:center;cursor:default;background:var(--color-surface-2)}
+[data-slot="main"] .h3-tile--skel::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(100deg,transparent 22%,var(--color-sheen) 46%,transparent 70%);
+  background-size:220% 100%;animation:h3-shim 1.5s linear infinite}
+[data-slot="main"] .h3-skel-t{position:relative;z-index:1;font-size:var(--text-2xs);color:var(--color-muted)}
+@keyframes h3-shim{from{background-position:140% 0}to{background-position:-40% 0}}
+[data-slot="main"] .h3-body-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  height:88px;padding:0 16px;text-align:center;border:1px dashed var(--color-line);border-radius:var(--radius-sm);
+  background:var(--color-inset)}
+[data-slot="main"] .h3-body-empty .h3-i{color:var(--color-muted);opacity:.75;margin-bottom:3px}
+[data-slot="main"] .h3-empty-t{margin:0;font-size:var(--text-xs);font-weight:600;color:var(--color-text-2)}
+[data-slot="main"] .h3-empty-s{margin:0;font-size:var(--text-2xs);line-height:1.5;color:var(--color-muted)}
+
+/* ── 底部操作条 ── */
+[data-slot="main"] .h3-foot{flex:none;padding:10px 12px 12px;border-top:1px solid var(--color-line-soft);
+  background:var(--color-bg-deep);box-shadow:var(--shadow-bar)}
+[data-slot="main"] .h3-foot-row{display:flex;align-items:center;gap:8px;min-width:0;margin-bottom:10px;height:22px}
+[data-slot="main"] .h3-ready{display:inline-flex;align-items:center;gap:5px;flex:none;
+  font-size:var(--text-2xs);font-weight:600;color:var(--color-accent-fg)}
+[data-slot="main"] .h3-ready--off{display:none;color:var(--color-warning)}
+[data-slot="main"] .h3-dot{width:5px;height:5px;flex:none;border-radius:50%;background:var(--color-accent);
+  box-shadow:0 0 0 3px var(--color-accent-glow)}
+[data-slot="main"] .h3-ready--off .h3-dot{background:var(--color-warning);
+  box-shadow:0 0 0 3px var(--color-warning-glow)}
+[data-slot="main"] .h3-save{display:flex;align-items:center;gap:5px;flex:1;min-width:0;
+  font-size:var(--text-2xs);color:var(--color-muted)}
+[data-slot="main"] .h3-save .h3-i{color:var(--color-muted);opacity:.9}
+[data-slot="main"] .h3-path{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-family:var(--font-mono);letter-spacing:-.01em}
+[data-slot="main"] .h3-open{flex:none;width:26px;height:26px;display:grid;place-items:center;cursor:pointer;
+  border:1px solid var(--color-line-soft);border-radius:var(--radius-xs);background:transparent;
+  color:var(--color-muted);transition:background var(--dur) var(--ease),color var(--dur) var(--ease)}
+[data-slot="main"] .h3-open:hover{background:var(--color-surface-2);color:var(--color-text)}
+[data-slot="main"] .h3-open:focus-visible{outline:2px solid var(--color-accent-line);outline-offset:1px}
+[data-slot="main"] .h3-cta-row{display:flex;gap:8px}
+[data-slot="main"] .h3-cta{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;height:46px;
+  border:0;border-radius:var(--radius-md);
+  background:var(--color-btn-grad);
+  color:var(--color-btn-fg);font:700 var(--text-md)/1 var(--font-sans);letter-spacing:.02em;cursor:pointer;
+  box-shadow:var(--shadow-cta);transition:filter var(--dur) var(--ease),transform var(--dur) var(--ease)}
+[data-slot="main"] .h3-cta .h3-i{stroke-width:1.9}
+[data-slot="main"] .h3-cta:hover{filter:brightness(1.05)}
+[data-slot="main"] .h3-cta:active{transform:translateY(1px)}
+[data-slot="main"] .h3-cta:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px}
+[data-slot="main"] .h3-cta-note{font-size:var(--text-2xs);font-weight:600;letter-spacing:0;opacity:.58;
+  font-variant-numeric:tabular-nums}
+[data-slot="main"] .h3-cta--gen{display:none;background:var(--color-surface-2);color:var(--color-text);
+  box-shadow:none;font-weight:600}
+[data-slot="main"] .h3-cancel{display:none;flex:none;width:84px;height:46px;cursor:pointer;
+  border:1px solid var(--color-card-line);border-radius:var(--radius-md);background:transparent;
+  color:var(--color-text-2);font:600 var(--text-sm)/1 var(--font-sans);
+  transition:background var(--dur) var(--ease)}
+[data-slot="main"] .h3-cancel:hover{background:var(--color-surface-2)}
+[data-slot="main"] .h3-spin{width:14px;height:14px;flex:none;border-radius:50%;
+  border:2px solid var(--color-track);border-top-color:var(--color-accent);animation:h3-spin .9s linear infinite}
+@keyframes h3-spin{to{transform:rotate(360deg)}}
+
+/* ── 状态 ── */
+:root[data-state="error"] [data-slot="main"] .h3-warn{display:flex}
+:root[data-state="error"] [data-slot="main"] .h3-ready{display:none}
+:root[data-state="error"] [data-slot="main"] .h3-ready--off{display:inline-flex}
+:root[data-state="error"] [data-slot="main"] .h3-cta{background:var(--color-surface-2);color:var(--color-muted);
+  box-shadow:none;cursor:not-allowed;filter:none}
+:root[data-state="error"] [data-slot="main"] .h3-cta-note{opacity:1}
+:root[data-state="error"] [data-slot="main"] .h3-hint{display:none}
+:root[data-state="error"] [data-slot="main"] .h3-ref-txt{display:none}
+
+
+:root[data-state="generating"] [data-slot="main"] :is(.h3-ed--empty,.h3-count--0,.h3-r-meta--empty,.h3-body-empty),
+:root[data-state="result"] [data-slot="main"] :is(.h3-ed--empty,.h3-count--0,.h3-r-meta--empty,.h3-body-empty){display:none}
+:root[data-state="generating"] [data-slot="main"] .h3-ed--fill,
+:root[data-state="result"] [data-slot="main"] .h3-ed--fill{display:block}
+:root[data-state="generating"] [data-slot="main"] .h3-count--1,
+:root[data-state="result"] [data-slot="main"] .h3-count--1{display:inline}
+:root[data-state="generating"] [data-slot="main"] .h3-r-meta--gen,
+:root[data-state="result"] [data-slot="main"] .h3-r-meta--res{display:inline}
+:root[data-state="generating"] [data-slot="main"] .h3-grid--gen,
+:root[data-state="result"] [data-slot="main"] .h3-grid--res{display:grid}
+:root[data-state="generating"] [data-slot="main"] .h3-ref-a,
+:root[data-state="result"] [data-slot="main"] .h3-ref-a{display:none}
+:root[data-state="generating"] [data-slot="main"] :is(.h3-ref-filled,.h3-ref-b),
+:root[data-state="result"] [data-slot="main"] :is(.h3-ref-filled,.h3-ref-b){display:block}
+:root[data-state="generating"] [data-slot="main"] .h3-recent,
+:root[data-state="result"] [data-slot="main"] .h3-recent{display:block}
+:root[data-state="generating"] [data-slot="main"] .h3-cta--go{display:none}
+:root[data-state="generating"] [data-slot="main"] .h3-cta--gen,
+:root[data-state="generating"] [data-slot="main"] .h3-cancel{display:flex}
+
+@media (prefers-reduced-motion: reduce){
+  [data-slot="main"] .h3-tile--skel::after,
+  [data-slot="main"] .h3-spin{animation:none}
+  [data-slot="main"] .h3-tile img{transition:none}
+}
+</style>
+</head>
+<body>
+<div data-slot="main">
+      <div class="h3-pane">
+        <div class="h3-body">
+
+          <!-- 模型 -->
+          <section class="h3-card h3-model">
+            <div class="h3-thumb"><img src="assets/minimax-mark.png" alt="MiniMax"></div>
+            <div class="h3-model-txt">
+              <div class="h3-model-name">MiniMax H3-Image</div>
+              <div class="h3-model-sub">标准模型：细节完整，支持 1K / 2K / 4K</div>
+              <div class="h3-model-id">by: minimax-h3-image</div>
+            </div>
+            <button class="h3-switch" type="button">切换<svg class="h3-i h3-i--12" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 9.5l5.5 5.5 5.5-5.5"/></svg></button>
+          </section>
+
+          <!-- 未配置 Key -->
+          <section class="h3-warn" role="status">
+            <div class="h3-warn-h"><svg class="h3-i h3-i--14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.6l8.1 14.2H3.9z"/><path d="M12 10v4.2"/><path d="M12 16.9h.01"/></svg>还没有配置 MiniMax API Key</div>
+            <p>在插件配置里填 <code>apiKey</code>，或设置环境变量 <code>MINIMAX_API_KEY</code>，配好后切回这个标签即可。</p>
+          </section>
+
+          <!-- 提示词 -->
+          <section class="h3-card h3-prompt">
+            <div class="h3-p-head">
+              <span class="h3-label">文本提示词</span>
+              <div class="h3-tools">
+                <button class="h3-tool" type="button" title="润色提示词" aria-label="润色提示词"><svg class="h3-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l1.9 5.05L18.9 10.2l-5 1.95L12 17.2l-1.9-5.05L5.1 10.2l5-1.95z"/><path d="M18.4 15.2l.8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8z" fill="currentColor" stroke="none"/></svg></button>
+                <button class="h3-tool" type="button" title="历史提示词" aria-label="历史提示词"><svg class="h3-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.4V12l3.2 1.9"/></svg></button>
+                <button class="h3-tool" type="button" title="粘贴" aria-label="粘贴"><svg class="h3-i" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4.8" width="12" height="15.6" rx="2"/><path d="M9.4 4.8V3.4h5.2v1.4"/><path d="M9.4 10h5.2M9.4 13.6h5.2"/></svg></button>
+                <button class="h3-tool" type="button" title="清空" aria-label="清空"><svg class="h3-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 7h14.8M9.6 7V5.4A1.4 1.4 0 0 1 11 4h2a1.4 1.4 0 0 1 1.4 1.4V7"/><path d="M6.6 7l.85 12.1a1.6 1.6 0 0 0 1.6 1.5h5.9a1.6 1.6 0 0 0 1.6-1.5L17.4 7"/><path d="M10.4 11v5.6M13.6 11v5.6"/></svg></button>
+                <button class="h3-tool" type="button" title="展开编辑" aria-label="展开编辑"><svg class="h3-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 4.5H4.5v5M14.5 4.5h5v5M9.5 19.5H4.5v-5M14.5 19.5h5v-5"/></svg></button>
+              </div>
+            </div>
+            <div class="h3-editor">
+              <p class="h3-ed h3-ed--empty">描述你想生成的画面：主体、构图、光线、色调、风格…</p>
+              <p class="h3-ed h3-ed--fill">雨夜的赛博朋克街头，霓虹倒影落在湿滑路面，电影感，35mm</p>
+            </div>
+            <div class="h3-p-foot">
+              <span class="h3-count h3-count--0">0 字</span>
+              <span class="h3-count h3-count--1">28 字</span>
+              <svg class="h3-grip" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10l-10 10M20 14.5l-5.5 5.5M20 19l-1 1"/></svg>
+            </div>
+          </section>
+
+          <!-- 上传参考图 -->
+          <section class="h3-card h3-ref">
+            <div class="h3-ref-head">
+              <span class="h3-label">上传参考图</span>
+              <button class="h3-info" type="button" title="参考图只影响构图和风格，不会改变你的提示词" aria-label="参考图说明"><svg class="h3-i h3-i--12" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.4"/><path d="M12 11.2v5"/><path d="M12 7.9h.01"/></svg></button>
+              <button class="h3-link" type="button"><svg class="h3-i h3-i--12" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.6" y="3.6" width="12" height="12" rx="2.4"/><path d="M8.4 20.4h9.6a2.4 2.4 0 0 0 2.4-2.4V8.4"/></svg>素材库</button>
+            </div>
+            <div class="h3-ref-body">
+              <div class="h3-ref-filled">
+                <img src="assets/ai-photo-drink-01.jpg" alt="已选参考图 1：咖啡师在吧台倒拉花">
+                <button class="h3-ref-btn h3-ref-btn--copy" type="button" title="复制参考图" aria-label="复制参考图"><svg class="h3-i h3-i--12" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5.4 14.6V5.6a2.2 2.2 0 0 1 2.2-2.2h9"/></svg></button>
+                <button class="h3-ref-btn h3-ref-btn--del" type="button" title="移除这张参考图" aria-label="移除这张参考图"><svg class="h3-i h3-i--12" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 7h14.8M9.6 7V5.4A1.4 1.4 0 0 1 11 4h2a1.4 1.4 0 0 1 1.4 1.4V7"/><path d="M6.6 7l.85 12.1a1.6 1.6 0 0 0 1.6 1.5h5.9a1.6 1.6 0 0 0 1.6-1.5L17.4 7"/></svg></button>
+              </div>
+              <div class="h3-ref-filled">
+                <img src="assets/ai-photo-hotel-03.jpg" alt="已选参考图 2：城市上方的客房">
+                <button class="h3-ref-btn h3-ref-btn--copy" type="button" title="复制参考图" aria-label="复制参考图"><svg class="h3-i h3-i--12" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5.4 14.6V5.6a2.2 2.2 0 0 1 2.2-2.2h9"/></svg></button>
+                <button class="h3-ref-btn h3-ref-btn--del" type="button" title="移除这张参考图" aria-label="移除这张参考图"><svg class="h3-i h3-i--12" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 7h14.8M9.6 7V5.4A1.4 1.4 0 0 1 11 4h2a1.4 1.4 0 0 1 1.4 1.4V7"/><path d="M6.6 7l.85 12.1a1.6 1.6 0 0 0 1.6 1.5h5.9a1.6 1.6 0 0 0 1.6-1.5L17.4 7"/></svg></button>
+              </div>
+              <div class="h3-drop">
+                <button class="h3-drop-act" type="button" title="再添加一张" aria-label="再添加一张参考图"><svg class="h3-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+                <span class="h3-drop-sep" aria-hidden="true"></span>
+                <button class="h3-drop-act" type="button" title="从剪贴板粘贴" aria-label="从剪贴板粘贴图片"><svg class="h3-i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5.4 14.6V5.6a2.2 2.2 0 0 1 2.2-2.2h9"/></svg></button>
+              </div>
+            </div>
+            <div class="h3-ref-txt">
+              <p class="h3-ref-a">拖入图片，或从素材库选一张；也可以直接 Ctrl+V 粘贴</p>
+              <p class="h3-ref-b">已选 2 张参考图（最多 8 张）· 生成时会参考它们的构图和色调</p>
+            </div>
+          </section>
+
+          <!-- 尺寸比例 -->
+          <section class="h3-card">
+            <div class="h3-label">尺寸比例</div>
+            <div class="h3-segs h3-segs--9" role="group" aria-label="尺寸比例">
+              <button class="h3-seg" type="button" aria-pressed="true">自动</button>
+              <button class="h3-seg" type="button" aria-pressed="false">1:1</button>
+              <button class="h3-seg" type="button" aria-pressed="false">4:3</button>
+              <button class="h3-seg" type="button" aria-pressed="false">3:4</button>
+              <button class="h3-seg" type="button" aria-pressed="false">16:9</button>
+              <button class="h3-seg" type="button" aria-pressed="false">9:16</button>
+              <button class="h3-seg" type="button" aria-pressed="false">3:2</button>
+              <button class="h3-seg" type="button" aria-pressed="false">2:3</button>
+              <button class="h3-seg" type="button" aria-pressed="false">21:9</button>
+            </div>
+          </section>
+
+          <!-- 清晰度 -->
+          <section class="h3-card">
+            <div class="h3-q-head">
+              <span class="h3-label">清晰度</span>
+              <div class="h3-num">
+                <span class="h3-num-label">张数</span>
+                <div class="h3-step">
+                  <button class="h3-step-btn" type="button" aria-label="减少张数"><svg class="h3-i h3-i--12" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button>
+                  <span class="h3-step-val">1</span>
+                  <button class="h3-step-btn" type="button" aria-label="增加张数"><svg class="h3-i h3-i--12" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button>
+                </div>
+              </div>
+            </div>
+            <div class="h3-segs h3-segs--3" role="group" aria-label="清晰度">
+              <button class="h3-seg" type="button" aria-pressed="false">1K</button>
+              <button class="h3-seg" type="button" aria-pressed="true">2K</button>
+              <button class="h3-seg" type="button" aria-pressed="false">4K</button>
+            </div>
+            <p class="h3-hint"><svg class="h3-i h3-i--12" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.4"/><path d="M12 11.2v5"/><path d="M12 7.9h.01"/></svg>2K 适合大多数用途；4K 更慢，也更费额度。</p>
+          </section>
+
+          <!-- 最近生成 -->
+          <section class="h3-card h3-recent">
+            <div class="h3-r-head">
+              <div class="h3-tabs" role="tablist" aria-label="图片分栏">
+                <button class="h3-tab is-on" type="button" role="tab" aria-selected="true">创作记录</button>
+                <button class="h3-tab" type="button" role="tab" aria-selected="false">我的收藏</button>
+                <button class="h3-tab" type="button" role="tab" aria-selected="false">我的图集</button>
+              </div>
+              <button class="h3-pick-btn" type="button">选择</button>
+              <span class="h3-r-meta h3-r-meta--empty">还没有生成过</span>
+              <span class="h3-r-meta h3-r-meta--gen">生成中 · 1 张</span>
+              <span class="h3-r-meta h3-r-meta--res">共 4 张 · 今天</span>
+            </div>
+
+            <div class="h3-body-empty">
+              <svg class="h3-i h3-i--22" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="5" width="17.2" height="14" rx="2.6"/><circle cx="8.6" cy="10.2" r="1.5"/><path d="M4.4 16.6l3.9-3.6a2 2 0 0 1 2.7 0l4.4 4M14.4 15.2l1.7-1.5a2 2 0 0 1 2.7 0l1.1 1"/></svg>
+              <p class="h3-empty-t">还没有生成过图片</p>
+              <p class="h3-empty-s">生成的点开可以放大，也会存进上面的文件夹</p>
+            </div>
+
+            <div class="h3-grid h3-grid--gen" aria-hidden="true">
+              <div class="h3-tile h3-tile--skel"><span class="h3-skel-t">正在生成…</span></div>
+              <div class="h3-tile h3-tile--skel"><span class="h3-skel-t">正在生成…</span></div>
+            </div>
+
+            <div class="h3-grid h3-grid--res">
+                            <div class="h3-tile">
+                <button class="h3-tile-star is-on" type="button" title="取消收藏" aria-label="取消收藏" aria-pressed="true"><svg class="h3-i h3-i--12" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.6l2.3 4.7 5.2.7-3.8 3.6.9 5.1-4.6-2.4-4.6 2.4.9-5.1L4.5 10l5.2-.7z"/></svg></button>
+                <button class="h3-tile-open" type="button" title="查看大图" aria-label="查看大图"><img src="assets/ai-photo-scenery-02.jpg" alt="蓝调时刻的城市天际线，雨夜霓虹倒影"></button>
+                <button class="h3-tile-copy" type="button" title="复制这张图" aria-label="复制这张图"><svg class="h3-i h3-i--12" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5.4 14.6V5.6a2.2 2.2 0 0 1 2.2-2.2h9"/></svg></button>
+                <span class="h3-tile-cap">2048×1152</span>
+
+                <button class="h3-tile-gear" type="button" title="更多操作" aria-label="更多操作"><svg class="h3-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.1 14.5a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5v.2a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1h.2a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg></button>
+              </div>
+                            <div class="h3-tile">
+                <button class="h3-tile-star" type="button" title="收藏" aria-label="收藏" aria-pressed="false"><svg class="h3-i h3-i--12" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.6l2.3 4.7 5.2.7-3.8 3.6.9 5.1-4.6-2.4-4.6 2.4.9-5.1L4.5 10l5.2-.7z"/></svg></button>
+                <button class="h3-tile-open" type="button" title="查看大图" aria-label="查看大图"><img src="assets/ai-photo-scenery-01.jpg" alt="晨雾中的山谷和村庄，冷色调"></button>
+                <button class="h3-tile-copy" type="button" title="复制这张图" aria-label="复制这张图"><svg class="h3-i h3-i--12" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5.4 14.6V5.6a2.2 2.2 0 0 1 2.2-2.2h9"/></svg></button>
+                <span class="h3-tile-cap">2048×1152</span>
+                <button class="h3-tile-gear" type="button" title="更多操作" aria-label="更多操作"><svg class="h3-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.1 14.5a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5v.2a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1h.2a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg></button>
+              </div>
+                            <div class="h3-tile">
+                <button class="h3-tile-star" type="button" title="收藏" aria-label="收藏" aria-pressed="false"><svg class="h3-i h3-i--12" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.6l2.3 4.7 5.2.7-3.8 3.6.9 5.1-4.6-2.4-4.6 2.4.9-5.1L4.5 10l5.2-.7z"/></svg></button>
+                <button class="h3-tile-open" type="button" title="查看大图" aria-label="查看大图"><img src="assets/ai-photo-scenery-03.jpg" alt="航拍的碧绿海岸线，水色通透"></button>
+                <button class="h3-tile-copy" type="button" title="复制这张图" aria-label="复制这张图"><svg class="h3-i h3-i--12" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5.4 14.6V5.6a2.2 2.2 0 0 1 2.2-2.2h9"/></svg></button>
+                <span class="h3-tile-cap">2048×1152</span>
+                <button class="h3-tile-gear" type="button" title="更多操作" aria-label="更多操作"><svg class="h3-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.1 14.5a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5v.2a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1h.2a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg></button>
+              </div>
+                            <div class="h3-tile">
+                <button class="h3-tile-star" type="button" title="收藏" aria-label="收藏" aria-pressed="false"><svg class="h3-i h3-i--12" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.6l2.3 4.7 5.2.7-3.8 3.6.9 5.1-4.6-2.4-4.6 2.4.9-5.1L4.5 10l5.2-.7z"/></svg></button>
+                <button class="h3-tile-open" type="button" title="查看大图" aria-label="查看大图"><img src="assets/ai-photo-hotel-03.jpg" alt="落地窗前的客房，窗外是城市夜景"></button>
+                <button class="h3-tile-copy" type="button" title="复制这张图" aria-label="复制这张图"><svg class="h3-i h3-i--12" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5.4 14.6V5.6a2.2 2.2 0 0 1 2.2-2.2h9"/></svg></button>
+                <span class="h3-tile-cap">2048×1152</span>
+                <button class="h3-tile-gear" type="button" title="更多操作" aria-label="更多操作"><svg class="h3-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.1 14.5a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5v.2a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1h.2a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg></button>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- 底部：状态 + 保存位置 + 生成 -->
+        <div class="h3-foot">
+          <div class="h3-foot-row">
+            <span class="h3-ready"><i class="h3-dot"></i>已就绪</span>
+            <span class="h3-ready h3-ready--off"><i class="h3-dot"></i>等待 Key</span>
+            <span class="h3-save"><svg class="h3-i h3-i--12" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 7.6a2 2 0 0 1 2-2h3.5l1.9 2h7.4a2 2 0 0 1 2 2v7.8a2 2 0 0 1-2 2H5.6a2 2 0 0 1-2-2z"/></svg><span class="h3-path" title="C:\Users\liruiqing\Pictures\DSH-Images">C:\Users\liruiqing\Pictures\DSH-Images</span></span>
+            <button class="h3-open" type="button" title="在资源管理器中打开" aria-label="在资源管理器中打开"><svg class="h3-i h3-i--12" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4.6h5.4V10"/><path d="M19.4 4.6l-7.6 7.6"/><path d="M18 14.4v4.2a1.4 1.4 0 0 1-1.4 1.4H5.4A1.4 1.4 0 0 1 4 18.6V7.4A1.4 1.4 0 0 1 5.4 6h4.2"/></svg></button>
+          </div>
+          <div class="h3-cta-row">
+            <button class="h3-cancel" type="button">取消</button>
+            <button class="h3-cta h3-cta--go" type="button">
+              <svg class="h3-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l1.9 5.05L18.9 10.2l-5 1.95L12 17.2l-1.9-5.05L5.1 10.2l5-1.95z"/><path d="M18.4 15.2l.8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8z" fill="currentColor" stroke="none"/></svg>
+              立即生成<span class="h3-cta-note">约 12–20 秒</span>
+            </button>
+            <button class="h3-cta h3-cta--gen" type="button">
+              <span class="h3-spin"></span>生成中 12s<span class="h3-cta-note">1 张</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+</body>
+</html>

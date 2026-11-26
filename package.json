@@ -1,0 +1,60 @@
+{
+  "name": "@local/dsh-h3-image",
+  "version": "3.4.0",
+  "private": true,
+  "description": "MiniMax H3-Image 生图插件：右侧栏文生图 / 参考图改图，带创作记录、收藏与图集，助手也能调用 generate_image。",
+  "license": "MIT",
+  "author": "liruiqing",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/duoluoluo2026/dsh-h3-image.git"
+  },
+  "homepage": "https://github.com/duoluoluo2026/dsh-h3-image#readme",
+  "bugs": {
+    "url": "https://github.com/duoluoluo2026/dsh-h3-image/issues"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "minimax",
+    "h3-image",
+    "text-to-image",
+    "image-edit"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "type": "module",
+  "main": "./lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "assets",
+    "locale/*.json",
+    "icon.svg",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "check": "node scripts/check.mjs"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": ["@deepseek-ai/dsh-client-ui-conversation"]
+    }
+  }
+}

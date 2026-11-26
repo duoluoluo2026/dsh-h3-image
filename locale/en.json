@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "MiniMax image generation",
+    "description": "Generate images from a prompt with MiniMax H3-Image: pick a ratio, size and count, and save the results to a local folder. The assistant can call it too."
+  }
+}

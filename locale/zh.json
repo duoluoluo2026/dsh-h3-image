@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "MiniMax 生图",
+    "description": "输入提示词，用 MiniMax H3-Image 生成图片；比例、清晰度、张数可选，结果保存到本地图片目录，也能让对话里的助手直接调用。"
+  }
+}
