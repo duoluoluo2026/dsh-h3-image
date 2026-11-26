@@ -1,6 +1,6 @@
 # MiniMax 生图 · DSH 插件
 
-![version](https://img.shields.io/badge/version-3.4.0-blue)
+![version](https://img.shields.io/badge/version-3.4.1-blue)
 ![license](https://img.shields.io/badge/license-MIT-green)
 ![node](https://img.shields.io/badge/node-%3E%3D20-informational)
 ![platform](https://img.shields.io/badge/platform-DSH%20Desktop-5b6cff)
@@ -13,7 +13,7 @@
 
 ## 功能
 
-- **文生图 / 参考图改图**：9 种尺寸比例（含 `auto`）、1K / 2K / 4K、一次 1–4 张；参考图一次最多 8 张，可拖拽、可 `Ctrl+V` 粘贴。
+- **文生图 / 参考图改图**：11 种尺寸比例（含 `auto`）、1K / 2K / 4K、一次 1–4 张；参考图一次最多 8 张，可拖拽、可 `Ctrl+V` 粘贴。
 - **创作记录**：最近 60 张，含提示词、尺寸、模型，点开看大图。
 - **我的收藏**：图块左上角星标一键收藏，收藏列表单独一栏。
 - **我的图集**：新建图集 = 在输出目录建一个同名文件夹，加入的图片复制副本进去；支持改名、删除、把图移到别的图集。
@@ -101,6 +101,8 @@ npm run check        # 语法 + 结构 + 密钥 + 资源引用自检，不需要
 | POST | `/api/images/delete`、`/api/images/delete-batch` | 删除单张 / 批量删除 |
 | POST | `/api/open-folder` | 在文件管理器里打开输出目录 |
 | GET | `/file/<name>` | 读取输出目录里的图片 |
+
+> **POST 门禁**：所有 POST 接口要求同源（`Origin` 与服务地址一致）并携带 `X-DSH-H3-Image-Client: 1` 头，面板会自动带上；不满足的请求返回 403。这是为了挡跨站网页伪造请求（CSRF），比如拿着你的 Key 悄悄生图或删图。
 
 ## 已知限制
 

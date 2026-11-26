@@ -1,6 +1,6 @@
 {
   "name": "@local/dsh-h3-image",
-  "version": "3.4.0",
+  "version": "3.4.1",
   "private": true,
   "description": "MiniMax H3-Image 生图插件：右侧栏文生图 / 参考图改图，带创作记录、收藏与图集，助手也能调用 generate_image。",
   "license": "MIT",

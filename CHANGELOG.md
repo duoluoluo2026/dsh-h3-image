@@ -3,6 +3,16 @@
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [3.4.1] - 2026-11-26
+
+### 安全
+
+- 所有 POST 接口加门禁：要求同源（`Origin` 校验）并携带 `X-DSH-H3-Image-Client: 1` 自定义头，面板请求自动带；跨站网页的 `no-cors` / 表单伪造请求（打 `/api/generate` 花钱生图、删除类接口删图）现在会被 403 拒掉。
+
+### 修复
+
+- 面板尺寸比例补上 `3:1` / `1:3`，与宿主和 `generate_image` 工具的 11 种比例对齐（README 的「9 种」同步更正）。
+
 ## [3.4.0] - 2026-11-26
 
 ### 新增
